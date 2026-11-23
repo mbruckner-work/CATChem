@@ -304,11 +304,14 @@ processes:
 |---|---|---|
 | `config_file` | none | MUSICA v1 single-file mechanism. Takes precedence over `config_dir`. |
 | `config_dir` | directory of the CATChem config | v0 CAMP mechanism directory, or a directory holding `config.yaml`. |
-| `columns_per_batch` | `1` | Columns packed into the reusable MICM state per solve. Must be at least 1. |
+| `columns_per_batch` | `1` | Columns packed into the reusable MICM state per solve. Must be at least 1. Changing it can change results within the solver's tolerance, because MICM chooses its step size from all cells in a batch. Keep it fixed when results must reproduce. |
 | `negative_concentration_policy` | `reject` | `reject` throws on a negative concentration; `clamp` floors it to zero and reports it. |
 
 An invalid `columns_per_batch` or `negative_concentration_policy` fails
-initialization. `negative_concentration_policy` is independent of
+initialization, and so does any key under `gaschem` other than these four and the
+framework keys (`activate`, `diagnostics`, `diag_species`), so a misspelt option is
+reported instead of silently ignored. That includes `scheme`, `gas_scheme` and
+`aero_scheme`: `gaschem` has no scheme to select. `negative_concentration_policy` is independent of
 `physical_validation.policy`: non-finite concentrations and non-physical
 temperature, pressure, or air density stop the run under either value. See the
 [gaschem process page](../processes/gaschem/index.md) for the log lines and the
